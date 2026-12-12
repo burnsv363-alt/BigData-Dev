@@ -1,0 +1,9 @@
+calgary_access_log
+calgary_access_log.gz
+*.gz
+epa-http.txt
+epa-http.txt.Z
+NASA_access_log_Jul95.gz
+software/
+target/
+.idea/
