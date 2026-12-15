@@ -1,0 +1,27 @@
+=== YARN RUNNING APPS ===
+Total number of applications (application-types: [], states: [ACCEPTED, RUNNING] and tags: []):2
+                Application-Id	    Application-Name	    Application-Type	      User	     Queue	             State	       Final-State	       Progress	                       Tracking-URL
+application_1797173254130_0017	           mr_status	           MAPREDUCE	      root	        mr	           RUNNING	         UNDEFINED	            41%	                http://slave2:34908
+application_1797173254130_0018	            mr_token	           MAPREDUCE	      root	        mr	          ACCEPTED	         UNDEFINED	             0%	                                N/A
+=== QUEUE MR ===
+Queue Information : 
+Queue Name : mr
+	State : RUNNING
+	Capacity : 60.00%
+	Current Capacity : 41.69%
+	Maximum Capacity : 90.00%
+	Default Node Label expression : <DEFAULT_PARTITION>
+	Accessible Node Labels : *
+	Preemption : disabled
+	Intra-queue Preemption : disabled
+=== QUEUE HIVE ===
+Queue Information : 
+Queue Name : hive
+	State : RUNNING
+	Capacity : 40.00%
+	Current Capacity : .00%
+	Maximum Capacity : 70.00%
+	Default Node Label expression : <DEFAULT_PARTITION>
+	Accessible Node Labels : *
+	Preemption : disabled
+	Intra-queue Preemption : disabled

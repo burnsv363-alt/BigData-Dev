@@ -1,0 +1,14 @@
+WALL_START 2026-12-13 23:39:53 +0800
+JOB_SUBMIT hive_date_status queue=hive submit_ms=1797176393353 2026-12-13 23:39:53 +0800
+JOB_SUBMIT mr_status queue=mr submit_ms=1797176404864 2026-12-13 23:40:04 +0800
+JOB_SUBMIT mr_token queue=mr submit_ms=1797176424061 2026-12-13 23:40:24 +0800
+JOB_SUBMIT mr_path_client queue=mr submit_ms=1797176446930 2026-12-13 23:40:47 +0800
+WALL_END 2026-12-13 23:47:13 +0800
+WALL_ELAPSED_S 440
+APP mr_status application_1797173254130_0017
+APP mr_token application_1797173254130_0018
+APP mr_path_client application_1797173254130_0019
+APP hive_date_status_s1 application_1797173254130_0020
+APP hive_date_status_s2 application_1797173254130_0021
+APP hive_date_status_s3 application_1797173254130_0022
+APP hive_date_status_s4 application_1797173254130_0023

@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("project4-color-scheme");
+        if (saved === "light" || saved === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <title>Project 4 · YARN 集群资源调度与多作业监控控制台</title>
+  <link rel="stylesheet" href="./styles.css?v=3">
+  <script src="./vendor/echarts.min.js" defer></script>
+  <script src="./data/metrics-export.js?v=3" defer></script>
+  <script src="./app.js?v=3" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+  <header class="app-header">
+    <div class="header-brand">
+      <div class="brand-badge" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="3" width="20" height="6" rx="1"></rect>
+          <rect x="2" y="15" width="9" height="6" rx="1"></rect>
+          <rect x="13" y="15" width="9" height="6" rx="1"></rect>
+          <path d="M6 9v6M18 9v6M12 9v3"></path>
+        </svg>
+      </div>
+      <div>
+        <h1>YARN 集群资源调度与多作业监控控制台</h1>
+        <p class="header-subtitle">
+          <span>河南农业大学大数据课程设计 · 项目四</span>
+          <span class="dot-sep" aria-hidden="true">·</span>
+          <span id="data-source-label">加载数据中</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <div class="live-status-pill" id="live-status-pill" data-state="offline">
+        <span class="status-indicator" aria-hidden="true"></span>
+        <span id="live-status-text">离线快照模式</span>
+      </div>
+
+      <button type="button" class="btn btn-secondary" id="refresh-live-btn" title="通过本地 Python 代理轮询 master:8088">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+        </svg>
+        <span>检测实时集群</span>
+      </button>
+
+      <div class="theme-segmented" role="group" aria-label="显示主题切换">
+        <button type="button" class="theme-btn" data-theme="system" aria-pressed="true">跟随系统</button>
+        <button type="button" class="theme-btn" data-theme="light" aria-pressed="false">浅色截图</button>
+        <button type="button" class="theme-btn" data-theme="dark" aria-pressed="false">深色演示</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tab-bar" aria-label="监控视图导航">
+    <div class="tablist" role="tablist" aria-label="控制台功能模块">
+      <button type="button" role="tab" id="tab-overview" aria-selected="true" tabindex="0">调度对比与队列分析</button>
+      <button type="button" role="tab" id="tab-hbase" aria-selected="false" tabindex="-1">HBase 指标检索</button>
+      <button type="button" role="tab" id="tab-analytics" aria-selected="false" tabindex="-1">Calgary 日志与 Hive 对账</button>
+      <button type="button" role="tab" id="tab-live" aria-selected="false" tabindex="-1">实时 YARN 8088 监控</button>
+    </div>
+  </nav>
+
+  <main id="main-content" class="app-main">
+    <!-- Tab 1: Overview & Scheduling -->
+    <section role="tabpanel" id="panel-overview" aria-labelledby="tab-overview" tabindex="0">
+      <div class="panel-inner">
+        <div id="baseline-banner" class="notice-banner" hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <span id="baseline-banner-text">当前加载的是 2026-12-10 基线与本地分片快照；在集群运行 export-dashboard-data.sh 并同步后将自动呈现全部四组实测曲线。</span>
+        </div>
+
+        <section class="kpi-strip" aria-label="核心指标摘要">
+          <article class="kpi-card">
+            <span class="kpi-label">集群容器可用资源</span>
+            <strong class="kpi-value" id="kpi-cluster-ram">1024 MB</strong>
+            <span class="kpi-meta" id="kpi-cluster-meta">2 个 NodeManager · 4 vCores</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">CapacityScheduler 队列配比</span>
+            <strong class="kpi-value" id="kpi-queue-ratio">mr 60% / hive 40%</strong>
+            <span class="kpi-meta">弹性上限 90% / 70% · AM 上限 80%</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">串行 vs 并发整批加速</span>
+            <strong class="kpi-value" id="kpi-speedup">--</strong>
+            <span class="kpi-meta" id="kpi-speedup-meta">串行与并发墙钟对比</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">已入库作业运行记录</span>
+            <strong class="kpi-value" id="kpi-job-count">0 条</strong>
+            <span class="kpi-meta" id="kpi-job-meta">HBase 表 job_metrics</span>
+          </article>
+        </section>
+
+        <section class="grid-two" aria-label="集群拓扑与队列配置">
+          <article class="card">
+            <div class="card-head">
+              <h2>集群节点与进程分布</h2>
+              <span class="badge">完全分布式 · 3 节点</span>
+            </div>
+            <div class="node-grid" id="cluster-node-grid"></div>
+            <div class="container-budget">
+              <div class="budget-item">
+                <span>ApplicationMaster</span>
+                <strong>128 MB</strong>
+              </div>
+              <div class="budget-item">
+                <span>Map / Reduce 容器</span>
+                <strong>256 MB / 1 vCore</strong>
+              </div>
+              <div class="budget-item">
+                <span>切片上限 split.maxsize</span>
+                <strong>4 MB</strong>
+              </div>
+              <div class="budget-item">
+                <span>总容器池</span>
+                <strong>1024 MB</strong>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h2>YARN 队列容量规划与弹性借用模型</h2>
+              <span class="badge">CapacityScheduler</span>
+            </div>
+            <div id="queue-quota-bars" class="queue-list"></div>
+            <div class="defense-box">
+              <h3>答辩核心结论摘要</h3>
+              <ul id="defense-summary-list"></ul>
+            </div>
+          </article>
+        </section>
+
+        <section class="grid-two" aria-label="调度耗时与资源对比图">
+          <article class="card">
+            <div class="card-head">
+              <h2>四组实验墙钟耗时与单作业平均耗时对比</h2>
+              <span class="card-hint">右上角工具栏可导出 2x PNG</span>
+            </div>
+            <div id="chart-wall-vs-job" class="chart-box"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h2>资源累计消耗对比</h2>
+              <span class="card-hint">vcore-seconds 与 MB-seconds</span>
+            </div>
+            <div id="chart-resource-usage" class="chart-box"></div>
+          </article>
+        </section>
+
+        <section class="grid-two" aria-label="作业甘特图与队列时间线">
+          <article class="card">
+            <div class="card-head">
+              <h2>多作业执行时间轴甘特图</h2>
+              <div class="pill-group" id="gantt-exp-selector" role="group" aria-label="选择甘特图实验场景">
+                <button type="button" class="pill-btn is-active" data-exp="serial">串行 mr</button>
+                <button type="button" class="pill-btn" data-exp="concurrent">并发 mr</button>
+                <button type="button" class="pill-btn" data-exp="hive_solo">单跑 Hive</button>
+                <button type="button" class="pill-btn" data-exp="cross_queue">跨队列争用</button>
+              </div>
+            </div>
+            <div id="chart-gantt" class="chart-box chart-tall"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h2>队列实时内存占用曲线</h2>
+              <div class="pill-group" id="timeline-exp-selector" role="group" aria-label="选择队列曲线实验场景">
+                <button type="button" class="pill-btn is-active" data-exp="concurrent">并发 mr</button>
+                <button type="button" class="pill-btn" data-exp="cross_queue">跨队列争用</button>
+                <button type="button" class="pill-btn" data-exp="serial">串行 mr</button>
+                <button type="button" class="pill-btn" data-exp="hive_solo">单跑 Hive</button>
+              </div>
+            </div>
+            <div id="chart-queue-timeline" class="chart-box chart-tall"></div>
+          </article>
+        </section>
+      </div>
+    </section>
+
+    <!-- Tab 2: HBase job_metrics Explorer -->
+    <section role="tabpanel" id="panel-hbase" aria-labelledby="tab-hbase" hidden="until-found">
+      <div class="panel-inner">
+        <article class="card">
+          <div class="card-head">
+            <h2>HBase 作业指标表 job_metrics 条件检索</h2>
+            <span class="badge">RowKey: 作业类型_提交时间</span>
+          </div>
+
+          <form class="filter-bar" id="hbase-filter-form" onsubmit="return false;">
+            <label class="field">
+              <span>作业类型前缀</span>
+              <select id="filter-type">
+                <option value="">全部类型</option>
+                <option value="mr_status">mr_status</option>
+                <option value="mr_token">mr_token</option>
+                <option value="mr_path_client">mr_path_client</option>
+                <option value="hive_date_status">hive_date_status</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>实验场景</span>
+              <select id="filter-experiment">
+                <option value="">全部场景</option>
+                <option value="serial">serial 串行</option>
+                <option value="concurrent">concurrent 队列内并发</option>
+                <option value="hive_solo">hive_solo 单跑 Hive</option>
+                <option value="cross_queue">cross_queue 跨队列争用</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>YARN 队列</span>
+              <select id="filter-queue">
+                <option value="">全部队列</option>
+                <option value="mr">mr</option>
+                <option value="hive">hive</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>起始提交时间</span>
+              <input type="text" id="filter-from" placeholder="如 20261213000000" inputmode="numeric">
+            </label>
+
+            <label class="field">
+              <span>结束提交时间</span>
+              <input type="text" id="filter-to" placeholder="如 20261213235959" inputmode="numeric">
+            </label>
+
+            <label class="field">
+              <span>关键词搜索</span>
+              <input type="search" id="filter-search" placeholder="RowKey / Application ID">
+            </label>
+
+            <div class="field field-actions">
+              <button type="button" class="btn btn-secondary" id="filter-reset-btn">重置筛选</button>
+            </div>
+          </form>
+
+          <div class="cli-preview">
+            <span class="cli-label">对应 HBase Java 查询命令</span>
+            <code id="hbase-cli-preview">java -cp "/opt/project4/project4.jar:$(hbase classpath)" edu.henau.bigdata.project4.MetricsQuery --format table</code>
+          </div>
+
+          <div class="sr-only" role="status" id="hbase-table-status"></div>
+
+          <div class="table-wrapper" role="region" aria-labelledby="hbase-table-caption" tabindex="0">
+            <table id="hbase-metrics-table">
+              <caption id="hbase-table-caption">HBase job_metrics 作业运行指标明细表</caption>
+              <thead>
+                <tr>
+                  <th scope="col" data-type="text"><button type="button" data-col="row_key" aria-description="可排序">RowKey</button></th>
+                  <th scope="col" data-type="text"><button type="button" data-col="job_id" aria-description="可排序">Application ID</button></th>
+                  <th scope="col" data-type="text"><button type="button" data-col="experiment" aria-description="可排序">实验场景</button></th>
+                  <th scope="col" data-type="text"><button type="button" data-col="queue" aria-description="可排序">队列</button></th>
+                  <th scope="col" data-type="text"><button type="button" data-col="status" aria-description="可排序">状态</button></th>
+                  <th scope="col" data-type="number" aria-sort="descending"><button type="button" data-col="elapsed_ms" aria-description="可排序">耗时 ms</button></th>
+                  <th scope="col" data-type="number"><button type="button" data-col="vcore_seconds" aria-description="可排序">vcore-s</button></th>
+                  <th scope="col" data-type="number"><button type="button" data-col="memory_mb_seconds" aria-description="可排序">MB-s</button></th>
+                  <th scope="col" data-type="number"><button type="button" data-col="map_tasks" aria-description="可排序">Map</button></th>
+                  <th scope="col" data-type="number"><button type="button" data-col="reduce_tasks" aria-description="可排序">Reduce</button></th>
+                  <th scope="col" data-type="number"><button type="button" data-col="containers" aria-description="可排序">容器数</button></th>
+                </tr>
+              </thead>
+              <tbody id="hbase-metrics-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Tab 3: Calgary Log Analytics & Hive Reconciliation -->
+    <section role="tabpanel" id="panel-analytics" aria-labelledby="tab-analytics" hidden="until-found">
+      <div class="panel-inner">
+        <section class="shard-grid" id="dataset-shard-cards" aria-label="HDFS 三组输入分片概况"></section>
+
+        <section class="grid-two" aria-label="对账与每日趋势图表">
+          <article class="card">
+            <div class="card-head">
+              <h2>作业 1 与 Hive 状态码对账分布</h2>
+              <span class="badge" id="reconcile-badge">核对中</span>
+            </div>
+            <div id="chart-status-reconcile" class="chart-box"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h2>Job1 阶段每日请求量与错误走势</h2>
+              <span class="card-hint">来自 Hive calgary_by_date_status</span>
+            </div>
+            <div id="chart-daily-trend" class="chart-box"></div>
+          </article>
+        </section>
+
+        <section class="grid-two" aria-label="扩展名与客户端路径统计">
+          <article class="card">
+            <div class="card-head">
+              <h2>作业 2 资源文件扩展名频次 Top 15</h2>
+              <span class="card-hint">/input/job2/ 分片</span>
+            </div>
+            <div id="chart-extensions" class="chart-box chart-tall"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h2>作业 3 客户端来源与热门文件 Top 15</h2>
+              <span class="card-hint">/input/job3/ 分片</span>
+            </div>
+            <div class="split-charts">
+              <div id="chart-clients" class="chart-box-sm"></div>
+              <div id="chart-paths" class="chart-box-sm"></div>
+            </div>
+          </article>
+        </section>
+      </div>
+    </section>
+
+    <!-- Tab 4: Live YARN 8088 Monitor -->
+    <section role="tabpanel" id="panel-live" aria-labelledby="tab-live" hidden="until-found">
+      <div class="panel-inner">
+        <article class="card">
+          <div class="card-head">
+            <h2>YARN ResourceManager 8088 实时监测</h2>
+            <div class="live-controls">
+              <label class="inline-field">
+                <span>自动轮询</span>
+                <input type="checkbox" id="auto-poll-checkbox">
+              </label>
+              <button type="button" class="btn btn-primary" id="poll-now-btn">立即拉取实时状态</button>
+            </div>
+          </div>
+
+          <div id="live-offline-guide" class="offline-guide">
+            <h3>如何开启集群实时状态拉取</h3>
+            <p>1. 确保 3 台虚拟机已开机并执行 start-cluster.sh 启动 HDFS、YARN 与 JobHistoryServer。</p>
+            <p>2. 在本机运行本地服务脚本：python dashboard/server.py，然后访问 http://127.0.0.1:8765。</p>
+            <p>3. 代理服务会请求 192.168.73.129 的 8088 与 19888 端口接口，实时更新节点健康、队列占用与作业列表。</p>
+          </div>
+
+          <div id="live-metrics-content" hidden>
+            <div class="kpi-strip kpi-compact" id="live-kpi-strip"></div>
+            <div class="grid-two">
+              <div class="subcard">
+                <h3>实时队列配额与内存占用</h3>
+                <div id="live-queues-box" class="queue-list"></div>
+              </div>
+              <div class="subcard">
+                <h3>NodeManager 节点健康状态</h3>
+                <div id="live-nodes-box" class="node-grid"></div>
+              </div>
+            </div>
+            <div class="subcard">
+              <h3>最近提交的 YARN Applications</h3>
+              <div class="table-wrapper" role="region" aria-label="YARN 实时作业列表" tabindex="0">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Application ID</th>
+                      <th scope="col">名称</th>
+                      <th scope="col">队列</th>
+                      <th scope="col">状态</th>
+                      <th scope="col">进度</th>
+                      <th scope="col">耗时 ms</th>
+                      <th scope="col">已分配 MB / vCore</th>
+                    </tr>
+                  </thead>
+                  <tbody id="live-apps-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

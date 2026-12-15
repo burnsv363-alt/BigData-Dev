@@ -1,0 +1,4 @@
+Total number of applications (application-types: [], states: [ACCEPTED, RUNNING] and tags: []):2
+                Application-Id	    Application-Name	    Application-Type	      User	     Queue	             State	       Final-State	       Progress	                       Tracking-URL
+application_1797173254130_0007	           mr_status	           MAPREDUCE	      root	        mr	           RUNNING	         UNDEFINED	             5%	                http://slave1:41880
+application_1797173254130_0008	            mr_token	           MAPREDUCE	      root	        mr	          ACCEPTED	         UNDEFINED	             0%	                                N/A

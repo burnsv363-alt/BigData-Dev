@@ -1,0 +1,39 @@
+=== ALL JOB METRICS ===
+ROWKEY                               JOB_ID                         EXPERIMENT   QUEUE  STATUS     ELAPSED_MS VCORE_S  MB_S     MAP  RED  CONT 
+hive_date_status_s1_20261213232653   application_1797173254130_0010 hive_solo    hive   SUCCEEDED  63113      193      39160    4    1    6    
+hive_date_status_s1_20261213234218   application_1797173254130_0020 cross_queue  hive   SUCCEEDED  110590     263      49943    4    1    6    
+hive_date_status_s2_20261213232821   application_1797173254130_0011 hive_solo    hive   SUCCEEDED  27509      76       13154    1    1    3    
+hive_date_status_s2_20261213234439   application_1797173254130_0021 cross_queue  hive   SUCCEEDED  27499      75       13167    1    1    3    
+hive_date_status_s3_20261213232920   application_1797173254130_0012 hive_solo    hive   SUCCEEDED  27248      76       13204    1    1    3    
+hive_date_status_s3_20261213234533   application_1797173254130_0022 cross_queue  hive   SUCCEEDED  30353      81       14048    1    1    3    
+hive_date_status_s4_20261213233011   application_1797173254130_0013 hive_solo    hive   SUCCEEDED  26777      73       12772    1    1    3    
+hive_date_status_s4_20261213234625   application_1797173254130_0023 cross_queue  hive   SUCCEEDED  28140      76       13091    1    1    3    
+mr_path_client_20261213225908        application_1797173254130_0003 serial       mr     SUCCEEDED  35661      145      30500    5    1    7    
+mr_path_client_20261213232206        application_1797173254130_0009 concurrent   mr     SUCCEEDED  40803      163      34447    5    1    7    
+mr_path_client_20261213234147        application_1797173254130_0019 cross_queue  mr     SUCCEEDED  128707     263      47450    5    1    7    
+mr_status_20261213225559             application_1797173254130_0001 serial       mr     SUCCEEDED  45863      190      40646    5    1    7    
+mr_status_20261213232141             application_1797173254130_0007 concurrent   mr     SUCCEEDED  43238      138      27765    5    1    7    
+mr_status_20261213234042             application_1797173254130_0017 cross_queue  mr     SUCCEEDED  45374      178      37085    5    1    7    
+mr_token_20261213225741              application_1797173254130_0002 serial       mr     SUCCEEDED  38981      157      33343    5    1    7    
+mr_token_20261213232152              application_1797173254130_0008 concurrent   mr     SUCCEEDED  54237      161      31096    5    1    7    
+mr_token_20261213234109              application_1797173254130_0018 cross_queue  mr     SUCCEEDED  84743      254      49936    5    1    7    
+TOTAL_ROWS=17
+
+=== FILTER: --type mr_status ===
+ROWKEY                               JOB_ID                         EXPERIMENT   QUEUE  STATUS     ELAPSED_MS VCORE_S  MB_S     MAP  RED  CONT 
+mr_status_20261213225559             application_1797173254130_0001 serial       mr     SUCCEEDED  45863      190      40646    5    1    7    
+mr_status_20261213232141             application_1797173254130_0007 concurrent   mr     SUCCEEDED  43238      138      27765    5    1    7    
+mr_status_20261213234042             application_1797173254130_0017 cross_queue  mr     SUCCEEDED  45374      178      37085    5    1    7    
+TOTAL_ROWS=3
+
+=== FILTER: --type hive_date_status ===
+ROWKEY                               JOB_ID                         EXPERIMENT   QUEUE  STATUS     ELAPSED_MS VCORE_S  MB_S     MAP  RED  CONT 
+hive_date_status_s1_20261213232653   application_1797173254130_0010 hive_solo    hive   SUCCEEDED  63113      193      39160    4    1    6    
+hive_date_status_s1_20261213234218   application_1797173254130_0020 cross_queue  hive   SUCCEEDED  110590     263      49943    4    1    6    
+hive_date_status_s2_20261213232821   application_1797173254130_0011 hive_solo    hive   SUCCEEDED  27509      76       13154    1    1    3    
+hive_date_status_s2_20261213234439   application_1797173254130_0021 cross_queue  hive   SUCCEEDED  27499      75       13167    1    1    3    
+hive_date_status_s3_20261213232920   application_1797173254130_0012 hive_solo    hive   SUCCEEDED  27248      76       13204    1    1    3    
+hive_date_status_s3_20261213234533   application_1797173254130_0022 cross_queue  hive   SUCCEEDED  30353      81       14048    1    1    3    
+hive_date_status_s4_20261213233011   application_1797173254130_0013 hive_solo    hive   SUCCEEDED  26777      73       12772    1    1    3    
+hive_date_status_s4_20261213234625   application_1797173254130_0023 cross_queue  hive   SUCCEEDED  28140      76       13091    1    1    3    
+TOTAL_ROWS=8

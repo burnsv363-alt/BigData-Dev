@@ -1,0 +1,145 @@
+=== HDFS INPUT DIRECTORIES ===
+Found 1 items
+-rw-r--r--   2 root supergroup     16.6 M 2026-12-13 22:54 /input/job1/calgary_part1.log
+Found 1 items
+-rw-r--r--   2 root supergroup     16.5 M 2026-12-13 22:54 /input/job2/calgary_part2.log
+Found 1 items
+-rw-r--r--   2 root supergroup     16.8 M 2026-12-13 22:54 /input/job3/calgary_part3.log
+=== HDFS FSCK /input/job1 ===
+FSCK started by root (auth:SIMPLE) from /192.168.73.129 for path /input/job1 at Sun Dec 13 23:49:36 CST 2026
+
+/input/job1 <dir>
+/input/job1/calgary_part1.log 17376325 bytes, replicated: replication=2, 1 block(s):  OK
+0. BP-1862794601-192.168.73.129-1789450188258:blk_1073742456_1644 len=17376325 Live_repl=2  [DatanodeInfoWithStorage[192.168.73.131:9866,DS-9fd41a4b-2890-4101-8a09-fbda01efb992,DISK], DatanodeInfoWithStorage[192.168.73.130:9866,DS-61f15881-6b2e-416c-bc88-b82739815da9,DISK]]
+
+
+Status: HEALTHY
+ Number of data-nodes:	2
+ Number of racks:		1
+ Total dirs:			1
+ Total symlinks:		0
+
+Replicated Blocks:
+ Total size:	17376325 B
+ Total files:	1
+ Total blocks (validated):	1 (avg. block size 17376325 B)
+ Minimally replicated blocks:	1 (100.0 %)
+ Over-replicated blocks:	0 (0.0 %)
+ Under-replicated blocks:	0 (0.0 %)
+ Mis-replicated blocks:		0 (0.0 %)
+ Default replication factor:	2
+ Average block replication:	2.0
+ Missing blocks:		0
+ Corrupt blocks:		0
+ Missing replicas:		0 (0.0 %)
+ Blocks queued for replication:	0
+
+Erasure Coded Block Groups:
+ Total size:	0 B
+ Total files:	0
+ Total block groups (validated):	0
+ Minimally erasure-coded block groups:	0
+ Over-erasure-coded block groups:	0
+ Under-erasure-coded block groups:	0
+ Unsatisfactory placement block groups:	0
+ Average block group size:	0.0
+ Missing block groups:		0
+ Corrupt block groups:		0
+ Missing internal blocks:	0
+ Blocks queued for replication:	0
+FSCK ended at Sun Dec 13 23:49:36 CST 2026 in 19 milliseconds
+
+
+The filesystem under path '/input/job1' is HEALTHY
+=== HDFS FSCK /input/job2 ===
+FSCK started by root (auth:SIMPLE) from /192.168.73.129 for path /input/job2 at Sun Dec 13 23:49:43 CST 2026
+
+/input/job2 <dir>
+/input/job2/calgary_part2.log 17335195 bytes, replicated: replication=2, 1 block(s):  OK
+0. BP-1862794601-192.168.73.129-1789450188258:blk_1073742457_1645 len=17335195 Live_repl=2  [DatanodeInfoWithStorage[192.168.73.130:9866,DS-61f15881-6b2e-416c-bc88-b82739815da9,DISK], DatanodeInfoWithStorage[192.168.73.131:9866,DS-9fd41a4b-2890-4101-8a09-fbda01efb992,DISK]]
+
+
+Status: HEALTHY
+ Number of data-nodes:	2
+ Number of racks:		1
+ Total dirs:			1
+ Total symlinks:		0
+
+Replicated Blocks:
+ Total size:	17335195 B
+ Total files:	1
+ Total blocks (validated):	1 (avg. block size 17335195 B)
+ Minimally replicated blocks:	1 (100.0 %)
+ Over-replicated blocks:	0 (0.0 %)
+ Under-replicated blocks:	0 (0.0 %)
+ Mis-replicated blocks:		0 (0.0 %)
+ Default replication factor:	2
+ Average block replication:	2.0
+ Missing blocks:		0
+ Corrupt blocks:		0
+ Missing replicas:		0 (0.0 %)
+ Blocks queued for replication:	0
+
+Erasure Coded Block Groups:
+ Total size:	0 B
+ Total files:	0
+ Total block groups (validated):	0
+ Minimally erasure-coded block groups:	0
+ Over-erasure-coded block groups:	0
+ Under-erasure-coded block groups:	0
+ Unsatisfactory placement block groups:	0
+ Average block group size:	0.0
+ Missing block groups:		0
+ Corrupt block groups:		0
+ Missing internal blocks:	0
+ Blocks queued for replication:	0
+FSCK ended at Sun Dec 13 23:49:43 CST 2026 in 2 milliseconds
+
+
+The filesystem under path '/input/job2' is HEALTHY
+=== HDFS FSCK /input/job3 ===
+FSCK started by root (auth:SIMPLE) from /192.168.73.129 for path /input/job3 at Sun Dec 13 23:49:49 CST 2026
+
+/input/job3 <dir>
+/input/job3/calgary_part3.log 17565364 bytes, replicated: replication=2, 1 block(s):  OK
+0. BP-1862794601-192.168.73.129-1789450188258:blk_1073742458_1646 len=17565364 Live_repl=2  [DatanodeInfoWithStorage[192.168.73.130:9866,DS-61f15881-6b2e-416c-bc88-b82739815da9,DISK], DatanodeInfoWithStorage[192.168.73.131:9866,DS-9fd41a4b-2890-4101-8a09-fbda01efb992,DISK]]
+
+
+Status: HEALTHY
+ Number of data-nodes:	2
+ Number of racks:		1
+ Total dirs:			1
+ Total symlinks:		0
+
+Replicated Blocks:
+ Total size:	17565364 B
+ Total files:	1
+ Total blocks (validated):	1 (avg. block size 17565364 B)
+ Minimally replicated blocks:	1 (100.0 %)
+ Over-replicated blocks:	0 (0.0 %)
+ Under-replicated blocks:	0 (0.0 %)
+ Mis-replicated blocks:		0 (0.0 %)
+ Default replication factor:	2
+ Average block replication:	2.0
+ Missing blocks:		0
+ Corrupt blocks:		0
+ Missing replicas:		0 (0.0 %)
+ Blocks queued for replication:	0
+
+Erasure Coded Block Groups:
+ Total size:	0 B
+ Total files:	0
+ Total block groups (validated):	0
+ Minimally erasure-coded block groups:	0
+ Over-erasure-coded block groups:	0
+ Under-erasure-coded block groups:	0
+ Unsatisfactory placement block groups:	0
+ Average block group size:	0.0
+ Missing block groups:		0
+ Corrupt block groups:		0
+ Missing internal blocks:	0
+ Blocks queued for replication:	0
+FSCK ended at Sun Dec 13 23:49:49 CST 2026 in 1 milliseconds
+
+
+The filesystem under path '/input/job3' is HEALTHY
