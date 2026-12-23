@@ -1,5 +1,5 @@
 #!/bin/bash
-# Start ZooKeeper, HDFS, YARN, and HBase. Does not format HDFS.
+# Start ZooKeeper, HDFS, YARN, JobHistoryServer, HBase, and Hive Metastore. Does not format HDFS.
 set -u
 export JAVA_HOME=/opt/module/jdk1.8.0_112
 export HADOOP_HOME=/opt/module/hadoop-3.3.6
@@ -18,18 +18,53 @@ for host in slave1 slave2; do
   ssh -o BatchMode=yes "$host" 'setenforce 0 || true'
 done
 
-for host in master slave1 slave2; do
+start_zk_if_down() {
+  local host="$1"
+  local cmd="export JAVA_HOME=$JAVA_HOME; export ZOOKEEPER_HOME=$ZOOKEEPER_HOME; if ! $JAVA_HOME/bin/jps -l | grep -q QuorumPeerMain; then rm -f /opt/module/zk372-data/zookeeper_server.pid; \$ZOOKEEPER_HOME/bin/zkServer.sh start; else echo 'ZooKeeper already running'; fi"
   if [ "$host" = "master" ]; then
-    "$ZOOKEEPER_HOME/bin/zkServer.sh" start
+    bash -c "$cmd"
   else
-    ssh -o BatchMode=yes "$host" "export JAVA_HOME=$JAVA_HOME; export ZOOKEEPER_HOME=$ZOOKEEPER_HOME; \$ZOOKEEPER_HOME/bin/zkServer.sh start"
+    ssh -o BatchMode=yes "$host" "$cmd"
   fi
+}
+
+for host in master slave1 slave2; do
+  start_zk_if_down "$host"
 done
 sleep 5
-"$ZOOKEEPER_HOME/bin/zkServer.sh" status || true
+for host in master slave1 slave2; do
+  echo "--- ZK STATUS $host ---"
+  if [ "$host" = "master" ]; then
+    "$ZOOKEEPER_HOME/bin/zkServer.sh" status || true
+  else
+    ssh -o BatchMode=yes "$host" "export JAVA_HOME=$JAVA_HOME; $ZOOKEEPER_HOME/bin/zkServer.sh status" || true
+  fi
+done
 
 "$HADOOP_HOME/sbin/start-dfs.sh"
+sleep 8
+if "$HADOOP_HOME/bin/hdfs" dfsadmin -safemode get 2>/dev/null | grep -q 'Safe mode is ON'; then
+  if "$HADOOP_HOME/bin/hdfs" dfsadmin -report 2>/dev/null | grep -q 'Missing blocks: 0'; then
+    "$HADOOP_HOME/bin/hdfs" dfsadmin -safemode leave || true
+  else
+    "$HADOOP_HOME/bin/hdfs" dfsadmin -safemode wait || true
+  fi
+fi
+
+# Preserve MapReduce history files across service restarts.
+echo '=== PREPARE MAPREDUCE HISTORY DIRECTORIES ==='
+hdfs dfs -mkdir -p /mr-history/tmp /mr-history/done
+hdfs dfs -chmod -R 1777 /mr-history
+hdfs dfs -mkdir -p /tmp/logs
+hdfs dfs -chmod -R 1777 /tmp/logs
+
 "$HADOOP_HOME/sbin/start-yarn.sh"
+
+if ! jps -l | grep -q 'JobHistoryServer'; then
+  "$HADOOP_HOME/bin/mapred" --daemon start historyserver
+  sleep 3
+fi
+
 "$HBASE_HOME/bin/start-hbase.sh"
 
 if ! "$HIVE_HOME/bin/schematool" -dbType mysql -info >/tmp/hive-schema-info.txt 2>&1; then

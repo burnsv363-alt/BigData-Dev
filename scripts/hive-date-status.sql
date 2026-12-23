@@ -1,4 +1,4 @@
--- Hive MapReduce job on queue hive.
+-- Hive MapReduce job on queue hive reading /input/job1 so totals reconcile with Job 1 (StatusCountJob).
 -- Date is the day/month/year text from the log. Status is the HTTP code.
 -- Rows that do not match the access-log shape are dropped, same idea as Job 1.
 SET hive.execution.engine=mr;
@@ -6,7 +6,7 @@ SET mapreduce.job.queuename=hive;
 SET mapred.job.queue.name=hive;
 SET mapreduce.job.name=hive_date_status;
 SET hive.auto.convert.join=false;
-SET mapreduce.input.fileinputformat.split.maxsize=8388608;
+SET mapreduce.input.fileinputformat.split.maxsize=4194304;
 
 CREATE DATABASE IF NOT EXISTS project4;
 USE project4;
@@ -14,7 +14,7 @@ USE project4;
 DROP TABLE IF EXISTS calgary_raw;
 CREATE EXTERNAL TABLE calgary_raw (line STRING)
 STORED AS TEXTFILE
-LOCATION '/input/logs';
+LOCATION '/input/job1';
 
 DROP TABLE IF EXISTS calgary_by_date_status;
 CREATE TABLE calgary_by_date_status (

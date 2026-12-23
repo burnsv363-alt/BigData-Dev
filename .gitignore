@@ -7,3 +7,7 @@ NASA_access_log_Jul95.gz
 software/
 target/
 .idea/
+data/
+results/
+__pycache__/
+*.pyc

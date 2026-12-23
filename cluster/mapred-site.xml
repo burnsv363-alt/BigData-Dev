@@ -49,6 +49,14 @@
     <value>master:19888</value>
   </property>
   <property>
+    <name>mapreduce.jobhistory.intermediate-done-dir</name>
+    <value>/mr-history/tmp</value>
+  </property>
+  <property>
+    <name>mapreduce.jobhistory.done-dir</name>
+    <value>/mr-history/done</value>
+  </property>
+  <property>
     <name>mapreduce.application.classpath</name>
     <value>/opt/module/hadoop-3.3.6/etc/hadoop:/opt/module/hadoop-3.3.6/share/hadoop/common/lib/*:/opt/module/hadoop-3.3.6/share/hadoop/common/*:/opt/module/hadoop-3.3.6/share/hadoop/hdfs:/opt/module/hadoop-3.3.6/share/hadoop/hdfs/lib/*:/opt/module/hadoop-3.3.6/share/hadoop/hdfs/*:/opt/module/hadoop-3.3.6/share/hadoop/mapreduce/*:/opt/module/hadoop-3.3.6/share/hadoop/yarn:/opt/module/hadoop-3.3.6/share/hadoop/yarn/lib/*:/opt/module/hadoop-3.3.6/share/hadoop/yarn/*</value>
   </property>

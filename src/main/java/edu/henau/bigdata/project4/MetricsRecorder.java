@@ -22,10 +22,11 @@ public final class MetricsRecorder {
     }
 
     public static void main(String[] args) throws Exception {
-        if (args.length != 14) {
-            System.err.println("Usage: MetricsRecorder rowKey jobId type queue status submitMs startMs finishMs elapsedMs vcoreSeconds memoryMbSeconds maps reduces containers");
+        if (args.length != 14 && args.length != 15) {
+            System.err.println("Usage: MetricsRecorder rowKey jobId type queue status submitMs startMs finishMs elapsedMs vcoreSeconds memoryMbSeconds maps reduces containers [experiment]");
             System.exit(2);
         }
+        String experiment = args.length == 15 ? args[14] : "default";
         Configuration conf = HBaseConfiguration.create();
         try (Connection connection = ConnectionFactory.createConnection(conf);
              Table table = connection.getTable(TableName.valueOf("job_metrics"))) {
@@ -34,6 +35,7 @@ public final class MetricsRecorder {
             put.addColumn(INFO, Bytes.toBytes("type"), Bytes.toBytes(args[2]));
             put.addColumn(INFO, Bytes.toBytes("queue"), Bytes.toBytes(args[3]));
             put.addColumn(INFO, Bytes.toBytes("status"), Bytes.toBytes(args[4]));
+            put.addColumn(INFO, Bytes.toBytes("experiment"), Bytes.toBytes(experiment));
             put.addColumn(TIME, Bytes.toBytes("submit_ms"), Bytes.toBytes(args[5]));
             put.addColumn(TIME, Bytes.toBytes("start_ms"), Bytes.toBytes(args[6]));
             put.addColumn(TIME, Bytes.toBytes("finish_ms"), Bytes.toBytes(args[7]));
@@ -45,6 +47,6 @@ public final class MetricsRecorder {
             put.addColumn(RESOURCE, Bytes.toBytes("containers"), Bytes.toBytes(args[13]));
             table.put(put);
         }
-        System.out.println("PROJECT4_HBASE_PUT " + args[0]);
+        System.out.println("PROJECT4_HBASE_PUT " + args[0] + " experiment=" + experiment);
     }
 }
