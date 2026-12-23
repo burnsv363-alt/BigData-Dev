@@ -484,12 +484,14 @@
     var fExp = document.getElementById("filter-experiment").value;
     var fQueue = document.getElementById("filter-queue").value;
     var fFrom = document.getElementById("filter-from").value.trim();
+    var fTo = document.getElementById("filter-to").value.trim();
     var fSearch = document.getElementById("filter-search").value.trim().toLowerCase();
 
     var cmdParts = ['java -cp "/opt/project4/project4.jar:$(hbase classpath)" edu.henau.bigdata.project4.MetricsQuery'];
     if (fType) cmdParts.push("--type " + fType);
     if (fExp) cmdParts.push("--experiment " + fExp);
     if (fFrom) cmdParts.push("--from " + fFrom);
+    if (fTo) cmdParts.push("--to " + fTo);
     cmdParts.push("--format table");
     document.getElementById("hbase-cli-preview").textContent = cmdParts.join(" ");
 
@@ -498,6 +500,7 @@
       if (fExp && j.experiment !== fExp) return false;
       if (fQueue && j.queue !== fQueue) return false;
       if (fFrom && String(j.submit_stamp || "") < fFrom) return false;
+      if (fTo && String(j.submit_stamp || "") > fTo) return false;
       if (fSearch) {
         var hay = (j.row_key + " " + j.job_id + " " + j.type + " " + j.experiment).toLowerCase();
         if (hay.indexOf(fSearch) < 0) return false;
@@ -587,7 +590,7 @@
       });
     });
 
-    ["filter-type", "filter-experiment", "filter-queue", "filter-from", "filter-search"].forEach(function (id) {
+    ["filter-type", "filter-experiment", "filter-queue", "filter-from", "filter-to", "filter-search"].forEach(function (id) {
       document.getElementById(id).addEventListener("input", renderHBaseTable);
       document.getElementById(id).addEventListener("change", renderHBaseTable);
     });

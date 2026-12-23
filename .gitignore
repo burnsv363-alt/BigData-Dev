@@ -1,13 +1,22 @@
+# Local downloads and VM installation media
 calgary_access_log
 calgary_access_log.gz
 *.gz
 epa-http.txt
 epa-http.txt.Z
 NASA_access_log_Jul95.gz
-software/
-target/
-.idea/
-data/
-results/
+/software/
+
+# Build output and IDE state
+/target/
+/.idea/
+
+# Large/raw local artifacts only. Leading slashes are intentional:
+# dashboard/data/metrics-export.json and .js are the tracked offline snapshot.
+/data/
+/results/
+
+# Python / Node caches
 __pycache__/
 *.pyc
+node_modules/
